@@ -1,0 +1,117 @@
+name: Sync CI versions
+
+on:
+  repository_dispatch:
+    types:
+      - citus-ci-images-ready
+      - citus-ci-branch-sync
+  workflow_dispatch:
+    inputs:
+      event_type:
+        description: Event to replay
+        type: choice
+        default: citus-ci-images-ready
+        options:
+          - citus-ci-images-ready
+          - citus-ci-branch-sync
+      line:
+        description: Branch name in citusdata/the-process (for example master)
+        required: true
+        type: string
+      sha:
+        description: Full 40-character commit SHA in citusdata/the-process
+        required: true
+        type: string
+      tag_suffix:
+        description: Image tag suffix (-v<7> for release, -dev-<7> for branch sync)
+        required: true
+        type: string
+      target_branch:
+        description: Target branch for citus-ci-branch-sync (automation/dependency-security-sync)
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: sync-ci-versions-${{ github.event.client_payload.line || inputs.line }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  EVENT_TYPE: ${{ github.event.action || inputs.event_type }}
+  LINE: ${{ github.event.client_payload.line || inputs.line }}
+  SHA: ${{ github.event.client_payload.sha || inputs.sha }}
+  TAG_SUFFIX: ${{ github.event.client_payload.tag_suffix || inputs.tag_suffix }}
+  TARGET_BRANCH: ${{ github.event.client_payload.target_branch || inputs.target_branch }}
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    outputs:
+      targets: ${{ steps.discover-targets.outputs.targets }}
+      versions_json: ${{ steps.discover-targets.outputs.versions_json }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github
+      - name: Discover branches and verify images
+        id: discover-targets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/sync_ci_versions.py discover
+
+  sync:
+    needs: discover
+    if: needs.discover.outputs.targets != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.discover.outputs.targets) }}
+    steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      # Check out scripts from main so older release branches use the current sync script.
+      - name: Checkout sync scripts
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github
+          path: scripts-repo
+      - name: Checkout target branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.checkout_branch }}
+          token: ${{ steps.app-token.outputs.token }}
+          path: target
+      - name: Apply CI version updates
+        id: apply-sync
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSIONS_JSON: ${{ needs.discover.outputs.versions_json }}
+          SYNC_MODE: ${{ matrix.mode }}
+          BASE_BRANCH: ${{ matrix.base_branch }}
+          CHECKOUT_BRANCH: ${{ matrix.checkout_branch }}
+        run: python3 scripts-repo/.github/scripts/sync_ci_versions.py apply --repo-dir target
+      - name: Open or update sync pull request
+        if: steps.apply-sync.outputs.open_pr == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: target
+          token: ${{ steps.app-token.outputs.token }}
+          base: ${{ matrix.base_branch }}
+          branch: ${{ steps.apply-sync.outputs.pr_branch }}
+          delete-branch: true
+          commit-message: ${{ steps.apply-sync.outputs.commit_message }}
+          title: ${{ steps.apply-sync.outputs.pr_title }}
+          body: ${{ steps.apply-sync.outputs.pr_body }}
