@@ -41,3 +41,5 @@ flake8-bugbear = "*"
 
 [requires]
 python_version = "3.12"
+
+# E2E security sync fixture (Dec 11)
