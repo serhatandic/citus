@@ -206,4 +206,5 @@ RUN sudo chown --from=root:root citus:citus -R ~
 RUN pgenv switch 18.7
 
 # make connecting to the coordinator easy
+# human devcontainer note (scenario 21)
 ENV PGPORT=9700
