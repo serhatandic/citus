@@ -15,7 +15,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 import ci_versions  # noqa: E402
 import github_api  # noqa: E402
 
-THE_PROCESS_REPO = "citusdata/the-process"
+THE_PROCESS_REPO = "serhatandic/the-process"
 CI_VERSIONS_PATH = ".github/ci-versions.json"
 EVENT_IMAGES_READY = "citus-ci-images-ready"
 EVENT_BRANCH_SYNC = "citus-ci-branch-sync"
