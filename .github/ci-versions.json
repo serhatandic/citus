@@ -1,7 +1,7 @@
 {
   "the_process_branch": "release-12",
   "the_process_sha": "d747dbfa7ff333eefdad4e8f6792e2e4ed7ef0cf",
-  "image_suffix": "-vbe937ba",
+  "image_suffix": "-vd747dbf",
   "postgres": {
     "14": "14.25",
     "15": "15.20",
