@@ -1,3 +1,4 @@
+# human devcontainer note (scenario 21)
 FROM ubuntu:22.04 AS base
 
 # environment is to make python pass an interactive shell, probably not the best timezone given a wide variety of colleagues
