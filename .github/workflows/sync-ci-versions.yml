@@ -69,18 +69,19 @@ jobs:
     needs: discover
     if: needs.discover.outputs.targets != '[]'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.discover.outputs.targets) }}
     steps:
-      - id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ vars.GH_APP_ID }}
-          private-key: ${{ secrets.GH_APP_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
+      - name: Use built-in fork token (fork isolation)
+        id: app-token
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "token=${TOKEN}" >> "${GITHUB_OUTPUT}"
       # Check out scripts from main so older release branches use the current sync script.
       - name: Checkout sync scripts
         uses: actions/checkout@v5

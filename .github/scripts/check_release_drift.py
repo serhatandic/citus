@@ -23,11 +23,11 @@ import github_api  # noqa: E402
 import release_parsers  # noqa: E402
 import sync_ci_versions  # noqa: E402
 
-CITUS_REPO = "citusdata/citus"
+CITUS_REPO = "serhatandic/citus"
 THE_PROCESS_REPO = sync_ci_versions.THE_PROCESS_REPO
-PACKAGING_REPO = "citusdata/packaging"
-DOCKER_REPO = "citusdata/docker"
-TOOLS_REPO = "citusdata/tools"
+PACKAGING_REPO = "serhatandic/packaging"
+DOCKER_REPO = "serhatandic/docker"
+TOOLS_REPO = "serhatandic/tools"
 
 ISSUE_TITLE = "Weekly release drift report"
 CLOSE_COMMENT = "All release checks match. Closing this report."
@@ -64,7 +64,7 @@ README_PG_VERSION_RE = re.compile(
 )
 SETUP_TOOLS_PIN_RE = re.compile(
     r"^[ \t]*(?:-[ \t]+)?uses:[ \t]*['\"]?"
-    r"citusdata/tools/\.github/actions/setup-tools@([^'\"\s#]+)['\"]?",
+    r"serhatandic/tools/\.github/actions/setup-tools@([^'\"\s#]+)['\"]?",
     re.MULTILINE,
 )
 TOOLS_RELEASE_TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
