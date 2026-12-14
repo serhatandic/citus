@@ -1,7 +1,7 @@
 {
   "the_process_branch": "master",
   "the_process_sha": "363bcc7015fdd2510dfe405c2df0291677de71bc",
-  "image_suffix": "-v68a2654",
+  "image_suffix": "-dev-448f6a3",
   "postgres": {
     "17": "17.12",
     "18": "18.7",
